@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blood Bank | NEXUS Hospital</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1, h2, h3 {
+      text-align: center;
+      color: #b30000;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .card {
+      background: white;
+      border-left: 6px solid #d9534f;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    form {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #b30000;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #8c0000;
+    }
+
+    .confirmation {
+      text-align: center;
+      margin-top: 20px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🩸 NEXUS Hospital Blood Bank</h1>
+
+  <!-- Blood Availability Section -->
+  <section>
+    <h2>Available Blood Units</h2>
+    <div class="grid">
+      <div class="card"><strong>A+:</strong> 12 units</div>
+      <div class="card"><strong>A-:</strong> 5 units</div>
+      <div class="card"><strong>B+:</strong> 9 units</div>
+      <div class="card"><strong>B-:</strong> 4 units</div>
+      <div class="card"><strong>O+:</strong> 15 units</div>
+      <div class="card"><strong>O-:</strong> 2 units <span style="color: red;">(Urgent)</span></div>
+      <div class="card"><strong>AB+:</strong> 6 units</div>
+      <div class="card"><strong>AB-:</strong> 3 units</div>
+    </div>
+  </section>
+
+  <!-- Blood Request Form -->
+  <section>
+    <h3>📋 Blood Request Form</h3>
+    <form onsubmit="return submitBloodRequest(event)">
+      <label for="fullname">Full Name</label>
+      <input type="text" id="fullname" placeholder="Enter full name" required>
+
+      <label for="phone">Mobile Number</label>
+      <input type="tel" id="phone" placeholder="10-digit mobile number" required pattern="[0-9]{10}">
+
+      <label for="bloodgroup">Required Blood Group</label>
+      <select id="bloodgroup" required>
+        <option value="">-- Select Blood Group --</option>
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>O+</option>
+        <option>O-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+      </select>
+
+      <label for="date">Required Date</label>
+      <input type="date" id="date" required>
+
+      <button type="submit">Submit Request</button>
+    </form>
+
+    <div class="confirmation" id="confirmation"></div>
+  </section>
+
+  <script>
+    function submitBloodRequest(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('fullname').value;
+      const phone = document.getElementById('phone').value;
+      const group = document.getElementById('bloodgroup').value;
+      const date = document.getElementById('date').value;
+
+      const confirmationBox = document.getElementById('confirmation');
+      confirmationBox.innerHTML = `✅ <strong>Request submitted successfully!</strong><br>
+      Name: ${name}<br>
+      Phone: ${phone}<br>
+      Blood Group: ${group}<br>
+      Required On: ${date}`;
+
+      // Optionally reset form
+      event.target.reset();
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hospital Availability Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f9ff;
+    }
+
+    h1 {
+      text-align: center;
+      color: #005b96;
+    }
+
+    .department {
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin: 10px auto;
+      max-width: 600px;
+      background-color: #ffffff;
+      border-left: 5px solid #0077cc;
+    }
+
+    .department h2 {
+      margin-top: 0;
+      color: #0077cc;
+    }
+
+    .info {
+      margin-left: 15px;
+    }
+
+    .label {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .booking-form {
+      margin-top: 10px;
+    }
+
+    .booking-form input {
+      margin: 5px 5px 5px 0;
+      padding: 5px;
+    }
+
+    .booking-form button {
+      padding: 5px 10px;
+      background-color: #0077cc;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .booking-form button:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+
+    .success {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🏥 Hospital Availability Dashboard</h1>
+
+  <div id="departments"></div>
+
+  <script>
+    const departments = [
+      { name: 'Emergency Department', beds: 5, doctors: 3, nurses: 6 },
+      { name: 'Cardiology', beds: 8, doctors: 4, nurses: 5 },
+      { name: 'Neurology', beds: 6, doctors: 2, nurses: 4 },
+      { name: 'Pediatrics', beds: 10, doctors: 3, nurses: 7 }
+    ];
+
+    const container = document.getElementById('departments');
+
+    departments.forEach((dept, index) => {
+      const deptDiv = document.createElement('div');
+      deptDiv.className = 'department';
+      deptDiv.innerHTML = `
+        <h2>${dept.name}</h2>
+        <div class="info">
+          <p><span class="label">Beds Available:</span> <span id="beds-${index}">${dept.beds}</span></p>
+          <p><span class="label">Doctors on Duty:</span> ${dept.doctors}</p>
+          <p><span class="label">Nurses on Duty:</span> ${dept.nurses}</p>
+        </div>
+        <div class="booking-form">
+          <input type="text" id="name-${index}" placeholder="Your Name" required>
+          <input type="text" id="contact-${index}" placeholder="Contact Number" required>
+          <button onclick="bookBed(${index})" id="btn-${index}">Book Bed</button>
+          <p class="success" id="success-${index}" style="display: none;">✅ Bed booked successfully!</p>
+        </div>
+      `;
+      container.appendChild(deptDiv);
+    });
+
+    function bookBed(index) {
+      const name = document.getElementById(`name-${index}`).value;
+      const contact = document.getElementById(`contact-${index}`).value;
+      const bedSpan = document.getElementById(`beds-${index}`);
+      const successMsg = document.getElementById(`success-${index}`);
+
+      if (!name || !contact) {
+        alert("Please fill in both fields.");
+        return;
+      }
+
+      let beds = parseInt(bedSpan.textContent);
+      if (beds > 0) {
+        beds--;
+        bedSpan.textContent = beds;
+        successMsg.style.display = 'block';
+        if (beds === 0) {
+          document.getElementById(`btn-${index}`).disabled = true;
+        }
+      } else {
+        alert("No more beds available in this department.");
+      }
+    }
+  </script>
+
+</body>
+</html>

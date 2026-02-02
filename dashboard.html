@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🏥 NEXUS Hospital Management Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f0f6fb;
+    }
+
+    header {
+      background-color: #0077cc;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    section {
+      padding: 20px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 8px;
+      max-width: 900px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #0077cc;
+      margin-bottom: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: #eef7ff;
+      padding: 15px;
+      border-radius: 6px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      background-color: #0077cc;
+      color: white;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background-color: #005b96;
+      color: white;
+    }
+
+    .confirmation {
+      color: green;
+      font-weight: bold;
+      padding: 15px;
+      margin-top: 20px;
+      border: 1px solid #d4edda;
+      background-color: #d4edda;
+      border-radius: 4px;
+    }
+    
+    /* Added for FIFO queue display */
+    .fifo-queue {
+      margin-top: 20px;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 5px;
+      background: #f9f9f9;
+    }
+    .fifo-queue h3 {
+      margin-top: 0;
+      color: #0077cc;
+    }
+    .queue-item {
+      padding: 8px;
+      margin: 5px 0;
+      background: white;
+      border-left: 4px solid #0077cc;
+    }
+    
+    /* Added for appointment confirmation */
+    .appointment-confirmation {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f4fd;
+      border-radius: 5px;
+      border-left: 4px solid #0077cc;
+    }
+
+    /* Chatbot styles - Updated for right side positioning */
+    .chatbot-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 350px;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+    }
+    
+    .chatbot-header {
+      background-color: #0077cc;
+      color: white;
+      padding: 15px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .chatbot-body {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      height: 400px;
+      display: flex;
+      flex-direction: column;
+      display: none;
+    }
+    
+    .chatbot-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+    }
+    
+    .chatbot-input {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #eee;
+    }
+    
+    .chatbot-input input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-right: 5px;
+    }
+    
+    .chatbot-input button {
+      width: auto;
+      padding: 8px 15px;
+      background-color: #0077cc;
+      border: none;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .message {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    
+    .bot-message {
+      background-color: #eef7ff;
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .user-message {
+      background-color: #0077cc;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+    }
+    
+    .chatbot-toggle {
+      background-color: #0077cc;
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      position: absolute;
+      right: 0;
+      bottom: 0;
+    }
+    
+    .chatbot-toggle i {
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏥 NEXUS Hospital Dashboard</h1>
+    <p>Indicates a Connection between Patients and Care<br>
+    Compassion. Innovation. Trust.</p>
+    <p>Comprehensive hospital management & services panel</p>
+  </header>
+
+  <!-- Appointment Section with FIFO implementation -->
+  <section>
+    <h2>📅 Book an Appointment</h2>
+    <form id="appointmentForm">
+      <label for="fullname">Full Name:</label>
+      <input type="text" id="fullname" placeholder="Enter your full name" required>
+
+      <label for="department">Department:</label>
+      <select id="department" required>
+        <option value="">-- Select Department --</option>
+        <option>Cardiology</option>
+        <option>Neurology</option>
+        <option>Orthopedics</option>
+        <option>Pediatrics</option>
+        <option>Emergency</option>
+      </select>
+
+      <label for="date">Preferred Date:</label>
+      <input type="date" id="date" required>
+
+      <label for="notes">Symptoms / Notes:</label>
+      <textarea id="notes" rows="4" placeholder="Describe symptoms..."></textarea>
+
+      <button type="submit">Book Appointment</button>
+    </form>
+    
+    <!-- Appointment Confirmation Display -->
+    <div id="appointmentConfirmation" class="appointment-confirmation" style="display: none;"></div>
+    
+    <!-- FIFO Queue Display -->
+    <div class="fifo-queue">
+      <h3>Current Appointment Queue (FIFO)</h3>
+      <div id="queueDisplay"></div>
+    </div>
+  </section>
+
+  <!-- Emergency Section -->
+  <section>
+    <h2>🚨 Emergency</h2>
+    <div class="grid">
+      <div class="card"><strong>Emergency Department:</strong> 24/7 service</div>
+      <div class="card"><strong>Doctor's:</strong> No 5</div>
+      <div class="card"><strong>Average Wait Time:</strong> 10-15 mins</div>
+    </div>
+
+    <div style="margin-top: 20px; text-align: right;">
+      <a href="emergency.html" style="color: #0077cc; font-weight: bold; text-decoration: underline;">
+        ➡️ Go to Emergency Portal
+      </a>
+    </div>
+  </section>
+
+  <!-- Regular Check-Up Section -->
+  <section>
+    <h2>🚨 Regular Check-Up</h2>
+    <div class="grid">
+      <div class="card"><strong>Regular Check-Up:</strong> 24/7 service</div>
+    </div>
+    <div style="margin-top: 20px; text-align: right;">
+      <a href="regullar.html" style="color: #0077cc; font-weight: bold; text-decoration: underline;">
+        ➡️ Go to Regular Check-Up Portal
+      </a>
+    </div>
+  </section>
+
+  <!-- Bed Availability -->
+  <section>
+    <h2>🛏️ Bed Availability</h2>
+    <div class="grid">
+      <div class="card"><strong>Cardiology:</strong> 8 beds</div>
+      <div class="card"><strong>Neurology:</strong> 6 beds</div>
+      <div class="card"><strong>Orthopedics:</strong> 10 beds</div>
+      <div class="card"><strong>Pediatrics:</strong> 10 beds</div>
+      <div class="card"><strong>Emergency:</strong> 5 beds</div>
+    </div>
+
+    <div style="margin-top: 20px; text-align: right;">
+      <a href="ava.html" style="color: #0077cc; font-weight: bold; text-decoration: underline;">
+        ➡️ View Detailed Bed Status
+      </a>
+    </div>
+  </section>
+
+  <!-- Blood Bank -->
+  <section>
+    <h2>🩸 Blood Bank Availability</h2>
+    <div class="grid">
+      <div class="card"><strong>A+</strong>: 12 units</div>
+      <div class="card"><strong>A-</strong>: 5 units</div>
+      <div class="card"><strong>B+</strong>: 9 units</div>
+      <div class="card"><strong>O+</strong>: 15 units</div>
+      <div class="card"><strong>O-</strong>: 3 units <span style="color: red;">(Urgent)</span></div>
+      <div class="card"><strong>AB+</strong>: 6 units</div>
+    </div>
+
+    <div style="text-align: right; margin-top: 20px;">
+      <a href="blood.html" style="color: #b30000; font-weight: bold; text-decoration: underline;">
+        ➕ Request Blood
+      </a>
+    </div>
+  </section>
+
+  <!-- Blood Donation Section -->
+  <section>
+    <h2>🩸 Blood Donation</h2>
+    <p>Be a hero—donate blood and save lives. Our hospital regularly organizes blood donation drives.</p>
+    <p>
+      <a href="blood-Donation.html" style="color: #d10000; font-weight: bold; text-decoration: underline;">
+        ❤️ Register to Donate ➜
+      </a>
+    </p>
+  </section>
+
+  <!-- Emergency Contact -->
+  <section>
+    <h2>📞 Emergency Contacts</h2>
+    <p><strong>Emergency Hotline:</strong> <a href="tel:+1234567890">+1 234 567 890</a></p>
+    <p><strong>Ambulance:</strong> <a href="tel:+1800-190">+1800-190</a></p>
+    <p><strong>Fire / Disaster Coordination:</strong> +112</p>
+    <p><strong>Nearest Police Station:</strong> +100</p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2025 NEXUS Hospital. All Rights Reserved.
+  </footer>
+
+  <!-- Chatbot Container - Positioned on the right side -->
+  <div class="chatbot-container">
+    <div class="chatbot-toggle" id="chatbotToggle">
+      <span>🤖</span>
+    </div>
+    <div class="chatbot-body" id="chatbotBody">
+      <div class="chatbot-header" id="chatbotHeader">
+        <span>NEXUS Hospital Assistant</span>
+        <span id="chatbotClose">×</span>
+      </div>
+      <div class="chatbot-messages" id="chatbotMessages">
+        <!-- Messages will appear here -->
+      </div>
+      <div class="chatbot-input">
+        <input type="text" id="chatbotInput" placeholder="Type your question here...">
+        <button id="chatbotSend">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // FIFO Appointment Queue
+    const appointmentQueue = [];
+    
+    // Form submission handler
+    document.getElementById('appointmentForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      // Get form values
+      const name = document.getElementById('fullname').value;
+      const department = document.getElementById('department').value;
+      const date = document.getElementById('date').value;
+      const notes = document.getElementById('notes').value;
+      
+      // Create appointment object
+      const appointment = {
+        id: Date.now(), // Unique ID using timestamp
+        name: name,
+        department: department,
+        date: date,
+        notes: notes,
+        timestamp: new Date().toLocaleString()
+      };
+      
+      // Add to FIFO queue (enqueue)
+      appointmentQueue.push(appointment);
+      
+      // Update queue display
+      updateQueueDisplay();
+      
+      // Show confirmation
+      showAppointmentConfirmation(appointment, appointmentQueue.length);
+      
+      // Reset form
+      this.reset();
+    });
+    
+    // Function to show appointment confirmation
+    function showAppointmentConfirmation(appointment, queuePosition) {
+      const confirmationDiv = document.getElementById('appointmentConfirmation');
+      confirmationDiv.style.display = 'block';
+      confirmationDiv.innerHTML = `
+        <h3>✅ Appointment Booked Successfully</h3>
+        <p><strong>Patient Name:</strong> ${appointment.name}</p>
+        <p><strong>Department:</strong> ${appointment.department}</p>
+        <p><strong>Appointment Date:</strong> ${appointment.date}</p>
+        <p><strong>Queue Position:</strong> ${queuePosition}</p>
+        <p><strong>Estimated Wait Time:</strong> ${calculateWaitTime(queuePosition)} minutes</p>
+        <p><strong>Notes:</strong> ${appointment.notes || 'None provided'}</p>
+        <p>Thank you for choosing NEXUS Hospital. We'll contact you if there are any changes.</p>
+      `;
+      
+      // Scroll to confirmation
+      confirmationDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Function to calculate estimated wait time (15 mins per patient)
+    function calculateWaitTime(position) {
+      return (position - 1) * 15;
+    }
+    
+    // Function to update the queue display
+    function updateQueueDisplay() {
+      const queueDisplay = document.getElementById('queueDisplay');
+      queueDisplay.innerHTML = '';
+      
+      if (appointmentQueue.length === 0) {
+        queueDisplay.innerHTML = '<p>No appointments in queue</p>';
+        return;
+      }
+      
+      // Display all appointments in FIFO order
+      appointmentQueue.forEach((appt, index) => {
+        const apptElement = document.createElement('div');
+        apptElement.className = 'queue-item';
+        apptElement.innerHTML = `
+          <strong>#${index + 1}</strong> - ${appt.name} (${appt.department})<br>
+          <small>Booked: ${appt.timestamp} | Date: ${appt.date}</small>
+          ${index === 0 ? '<span style="color:green;float:right;">(Now Serving)</span>' : ''}
+        `;
+        queueDisplay.appendChild(apptElement);
+      });
+    }
+    
+    // Initialize queue display
+    updateQueueDisplay();
+
+    // Chatbot functionality - Enhanced with hospital-specific responses
+    document.addEventListener('DOMContentLoaded', function() {
+      const chatbotToggle = document.getElementById('chatbotToggle');
+      const chatbotBody = document.getElementById('chatbotBody');
+      const chatbotClose = document.getElementById('chatbotClose');
+      const chatbotMessages = document.getElementById('chatbotMessages');
+      const chatbotInput = document.getElementById('chatbotInput');
+      const chatbotSend = document.getElementById('chatbotSend');
+      
+      // Toggle chatbot visibility
+      chatbotToggle.addEventListener('click', function() {
+        chatbotBody.style.display = chatbotBody.style.display === 'flex' ? 'none' : 'flex';
+        if (chatbotBody.style.display === 'flex') {
+          // Add welcome message if this is the first time opening
+          if (chatbotMessages.children.length === 0) {
+            addBotMessage("Hello! I'm the NEXUS Hospital Assistant. How can I help you today? You can ask about appointments, departments, emergency services, bed availability, or anything else about our hospital.");
+          }
+        }
+      });
+      
+      // Close chatbot
+      chatbotClose.addEventListener('click', function() {
+        chatbotBody.style.display = 'none';
+      });
+      
+      // Send message when button is clicked
+      chatbotSend.addEventListener('click', sendMessage);
+      
+      // Send message when Enter key is pressed
+      chatbotInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+      
+      function sendMessage() {
+        const message = chatbotInput.value.trim();
+        if (message) {
+          addUserMessage(message);
+          chatbotInput.value = '';
+          setTimeout(() => {
+            respondToMessage(message);
+          }, 500);
+        }
+      }
+      
+      function addUserMessage(text) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message user-message';
+        messageDiv.textContent = text;
+        chatbotMessages.appendChild(messageDiv);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+      }
+      
+      function addBotMessage(text) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message bot-message';
+        messageDiv.textContent = text;
+        chatbotMessages.appendChild(messageDiv);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+      }
+      
+      // Enhanced hospital-specific responses
+      function respondToMessage(message) {
+        const lowerMessage = message.toLowerCase();
+        
+        if (lowerMessage.includes('appointment') || lowerMessage.includes('book')) {
+          addBotMessage("To book an appointment, please use the 'Book an Appointment' section on our dashboard. You can select your preferred department and date. Our current queue has " + appointmentQueue.length + " patients waiting.");
+        }
+        else if (lowerMessage.includes('emergency') || lowerMessage.includes('urgent')) {
+          addBotMessage("For emergencies, please go directly to our Emergency Department which is open 24/7. You can also call our Emergency Hotline at +1 234 567 890. Average wait time is 10-15 minutes.");
+        }
+        else if (lowerMessage.includes('department') || lowerMessage.includes('special')) {
+          addBotMessage("We have several departments: Cardiology, Neurology, Orthopedics, Pediatrics, and Emergency. Which department are you interested in?");
+        }
+        else if (lowerMessage.includes('cardiology')) {
+          addBotMessage("Our Cardiology department has 8 beds available and specializes in heart-related conditions. You can book an appointment through the dashboard.");
+        }
+        else if (lowerMessage.includes('neurology')) {
+          addBotMessage("The Neurology department has 6 beds available and handles brain and nervous system disorders. Our neurologists are available Monday-Friday, 9am-5pm.");
+        }
+        else if (lowerMessage.includes('orthopedics')) {
+          addBotMessage("Orthopedics department has 10 beds available and specializes in musculoskeletal issues. They handle fractures, joint replacements, and sports injuries.");
+        }
+        else if (lowerMessage.includes('pediatrics')) {
+          addBotMessage("Pediatrics department has 10 beds available and provides care for children and adolescents. We have child-friendly facilities and specialized pediatricians.");
+        }
+        else if (lowerMessage.includes('bed') || lowerMessage.includes('available')) {
+          addBotMessage("Current bed availability: Cardiology (8), Neurology (6), Orthopedics (10), Pediatrics (10), Emergency (5). For detailed bed status, click 'View Detailed Bed Status' on the dashboard.");
+        }
+        else if (lowerMessage.includes('blood') || lowerMessage.includes('donate')) {
+          addBotMessage("Our blood bank has various blood types available. O- is currently in urgent need (only 3 units left). You can register to donate blood through the 'Blood Donation' section.");
+        }
+        else if (lowerMessage.includes('contact') || lowerMessage.includes('phone')) {
+          addBotMessage("Emergency contacts: Hotline +1 234 567 890, Ambulance +1800-190, Fire/Disaster +112, Police +100. For non-emergencies, our main line is +1 234 567 891.");
+        }
+        else if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+          addBotMessage("Hello! Welcome to NEXUS Hospital. How can I assist you today?");
+        }
+        else if (lowerMessage.includes('thank')) {
+          addBotMessage("You're welcome! Is there anything else I can help you with?");
+        }
+        else {
+          addBotMessage("I'm sorry, I didn't understand that. Could you please rephrase your question? I can help with appointments, departments, emergency services, bed availability, and more.");
+        }
+      }
+    });
+  </script>
+</body>
+</html>

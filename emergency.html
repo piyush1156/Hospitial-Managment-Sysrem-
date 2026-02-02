@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Room Priority System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #d32f2f;
+            margin-bottom: 30px;
+        }
+        
+        .form-section, .queue-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        h2 {
+            margin-top: 0;
+            color: #d32f2f;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #b71c1c;
+        }
+        
+        .priority-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .priority-1 {
+            background-color: #d32f2f; /* Red - Critical */
+        }
+        
+        .priority-2 {
+            background-color: #ff9800; /* Orange - Serious */
+        }
+        
+        .priority-3 {
+            background-color: #4caf50; /* Green - Stable */
+        }
+        
+        .priority-4 {
+            background-color: #2196f3; /* Blue - Minor */
+        }
+        
+        .queue-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .queue-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            border-left: 5px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .priority-1-item {
+            border-left-color: #d32f2f;
+            background-color: #ffebee;
+        }
+        
+        .priority-2-item {
+            border-left-color: #ff9800;
+            background-color: #fff3e0;
+        }
+        
+        .priority-3-item {
+            border-left-color: #4caf50;
+            background-color: #e8f5e9;
+        }
+        
+        .priority-4-item {
+            border-left-color: #2196f3;
+            background-color: #e3f2fd;
+        }
+        
+        .patient-info {
+            flex-grow: 1;
+        }
+        
+        .patient-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .patient-details {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .priority-label {
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .now-serving {
+            background-color: #d32f2f;
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .next-button {
+            background-color: #4caf50;
+            margin-left: 10px;
+        }
+        
+        .next-button:hover {
+            background-color: #388e3c;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Emergency Room Priority System</h1>
+
+        <div class="now-serving" id="now-serving">
+            Now Serving: <span id="current-patient"></span> with Dr. <span id="current-doctor"></span> (<span id="current-specialty"></span>)
+        </div>
+        
+        <div class="form-section">
+            <h2>New Patient Registration</h2>
+            <form id="patient-form">
+                <div class="form-group">
+                    <label for="patient-name">Patient Name:</label>
+                    <input type="text" id="patient-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="patient-age">Age:</label>
+                    <input type="number" id="patient-age" required min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patient-condition">Medical Condition:</label>
+                    <input type="text" id="patient-condition" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="patient-priority">Priority Level:</label>
+                    <select id="patient-priority" required>
+                        <option value="">Select priority</option>
+                        <option value="1">1 - Critical (Immediate life-threatening)</option>
+                        <option value="2">2 - Serious (Needs urgent care)</option>
+                        <option value="3">3 - Stable (Needs care but not urgent)</option>
+                        <option value="4">4 - Minor (Non-urgent)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctor-specialty">Medical Specialty Needed:</label>
+                    <select id="doctor-specialty" required onchange="autoAssignDoctor()">
+                        <option value="">Select specialty</option>
+                        <option value="Emergency Medicine">Emergency Medicine</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="General Surgery">General Surgery</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctor-name">Assigned Doctor:</label>
+                    <input type="text" id="doctor-name" required readonly>
+                </div>
+                
+                <button type="submit">Add to Queue</button>
+            </form>
+        </div>
+        
+        <div class="queue-section">
+            <h2>Patient Queue</h2>
+            <div class="controls">
+                <div>
+                    <span class="priority-indicator priority-1"></span> Critical
+                    <span class="priority-indicator priority-2"></span> Serious
+                    <span class="priority-indicator priority-3"></span> Stable
+                    <span class="priority-indicator priority-4"></span> Minor
+                </div>
+                <button id="next-patient" class="next-button">Next Patient</button>
+            </div>
+            
+            <ul class="queue-list" id="patient-queue">
+                <!-- Patient queue will be displayed here -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Doctor database by specialty
+        const doctorsBySpecialty = {
+            "Emergency Medicine": ["Neha", "Amit", "Nikita"],
+            "Cardiology": ["Naveen", "Mayank", "Priya"],
+            "Pediatrics": ["Abhishek", "Neelam", "Ishnat"],
+            "General Surgery": ["Anish", "Anurag", "Prabhakar"],
+            "Neurology": ["Rohit", "Mohit", "Siraj"],
+            "Orthopedics": ["Sarthak", "Ayush", "Simran"],
+            "Other": ["Hardik", "Kunal", "Vineet"]
+        };
+
+        // Auto-assign doctor based on specialty
+        function autoAssignDoctor() {
+            const specialty = document.getElementById('doctor-specialty').value;
+            if (specialty && doctorsBySpecialty[specialty]) {
+                const doctors = doctorsBySpecialty[specialty];
+                const randomDoctor = doctors[Math.floor(Math.random() * doctors.length)];
+                document.getElementById('doctor-name').value = randomDoctor;
+            } else {
+                document.getElementById('doctor-name').value = "";
+            }
+        }
+
+        // Priority queue implementation
+        class PriorityQueue {
+            constructor() {
+                this.queue = [];
+            }
+            
+            // Add patient to queue based on priority
+            enqueue(patient) {
+                let added = false;
+                for (let i = 0; i < this.queue.length; i++) {
+                    if (patient.priority < this.queue[i].priority) {
+                        this.queue.splice(i, 0, patient);
+                        added = true;
+                        break;
+                    }
+                }
+                if (!added) {
+                    this.queue.push(patient);
+                }
+            }
+            
+            // Remove and return the highest priority patient
+            dequeue() {
+                return this.queue.shift();
+            }
+            
+            // Get all patients in queue
+            getAll() {
+                return this.queue;
+            }
+            
+            // Check if queue is empty
+            isEmpty() {
+                return this.queue.length === 0;
+            }
+        }
+
+        // DOM elements
+        const patientForm = document.getElementById('patient-form');
+        const patientQueueList = document.getElementById('patient-queue');
+        const nextPatientBtn = document.getElementById('next-patient');
+        const nowServingDiv = document.getElementById('now-serving');
+        const currentPatientSpan = document.getElementById('current-patient');
+        const currentDoctorSpan = document.getElementById('current-doctor');
+        const currentSpecialtySpan = document.getElementById('current-specialty');
+        
+        // Create priority queue
+        const patientQueue = new PriorityQueue();
+        
+        // Form submission handler
+        patientForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('patient-name').value;
+            const age = document.getElementById('patient-age').value;
+            const condition = document.getElementById('patient-condition').value;
+            const priority = parseInt(document.getElementById('patient-priority').value);
+            const doctorName = document.getElementById('doctor-name').value;
+            const doctorSpecialty = document.getElementById('doctor-specialty').value;
+            
+            // Create patient object
+            const patient = {
+                id: Date.now(), // Unique ID based on timestamp
+                name,
+                age,
+                condition,
+                priority,
+                doctorName,
+                doctorSpecialty,
+                arrivalTime: new Date()
+            };
+            
+            // Add to priority queue
+            patientQueue.enqueue(patient);
+            
+            // Update the display
+            updateQueueDisplay();
+            
+            // Reset form
+            patientForm.reset();
+        });
+        
+        // Next patient button handler
+        nextPatientBtn.addEventListener('click', function() {
+            if (!patientQueue.isEmpty()) {
+                const nextPatient = patientQueue.dequeue();
+                
+                // Show who is currently being served
+                nowServingDiv.style.display = 'block';
+                currentPatientSpan.textContent = `${nextPatient.name} (Priority ${nextPatient.priority})`;
+                currentDoctorSpan.textContent = nextPatient.doctorName;
+                currentSpecialtySpan.textContent = nextPatient.doctorSpecialty;
+                
+                // Update the display
+                updateQueueDisplay();
+            } else {
+                nowServingDiv.style.display = 'none';
+                alert('No patients in queue');
+            }
+        });
+        
+        // Update the queue display
+        function updateQueueDisplay() {
+            // Clear current display
+            patientQueueList.innerHTML = '';
+            
+            // Get all patients in queue
+            const patients = patientQueue.getAll();
+            
+            if (patients.length === 0) {
+                patientQueueList.innerHTML = '<li class="queue-item">No patients in queue</li>';
+                return;
+            }
+            
+            // Add each patient to the display
+            patients.forEach(patient => {
+                const li = document.createElement('li');
+                li.className = `queue-item priority-${patient.priority}-item`;
+                
+                // Format arrival time
+                const arrivalTime = patient.arrivalTime.toLocaleTimeString();
+                
+                // Priority label
+                let priorityText = '';
+                switch(patient.priority) {
+                    case 1: priorityText = 'Critical'; break;
+                    case 2: priorityText = 'Serious'; break;
+                    case 3: priorityText = 'Stable'; break;
+                    case 4: priorityText = 'Minor'; break;
+                }
+                
+                li.innerHTML = `
+                    <div class="patient-info">
+                        <div class="patient-name">${patient.name}, ${patient.age}</div>
+                        <div class="patient-details">
+                            ${patient.condition} • Doctor: Dr. ${patient.doctorName} (${patient.doctorSpecialty}) • Arrived: ${arrivalTime}
+                        </div>
+                    </div>
+                    <div class="priority-label priority-${patient.priority}-item">
+                        Priority ${patient.priority} (${priorityText})
+                    </div>
+                `;
+                
+                patientQueueList.appendChild(li);
+            });
+        }
+        
+        // Initialize with an empty queue display
+        updateQueueDisplay();
+    </script>
+</body>
+</html>

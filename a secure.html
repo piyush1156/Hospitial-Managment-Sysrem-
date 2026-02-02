@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Face Recognition with FIFO Queue</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+        }
+        #queueDisplay {
+            margin-top: 20px;
+        }
+        video {
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="content">
+    <h1>AI Face Recognition with FIFO Queue</h1>
+    
+    <h2>Open Camera for Face Recognition</h2>
+    <video id="video" autoplay></video>
+    <button onclick="captureImage()">Capture Image</button>
+
+    <h2>Queue Status</h2>
+    <div id="queueDisplay"></div>
+    <button onclick="processQueue()">Process Next Patient</button>
+</div>
+
+<script>
+    class FIFOQueue {
+        constructor() {
+            this.queue = [];
+        }
+
+        enqueue(patientName) {
+            this.queue.push(patientName);
+            this.displayQueue();
+        }
+
+        dequeue() {
+            if (!this.isEmpty()) {
+                const patient = this.queue.shift();
+                this.displayQueue();
+                return patient;
+            } else {
+                alert("No patients in the queue.");
+                return null;
+            }
+        }
+
+        isEmpty() {
+            return this.queue.length === 0;
+        }
+
+        displayQueue() {
+            const queueDisplay = document.getElementById('queueDisplay');
+            queueDisplay.innerHTML = this.queue.length > 0 ? this.queue.join(', ') : "Queue is empty.";
+        }
+    }
+
+    const fifoQueue = new FIFOQueue();
+
+    // Access the camera
+    async function startCamera() {
+        const video = document.getElementById('video');
+        try {
+            const stream = await navigator.mediaDevices.getUser Media({ video: true });
+            video.srcObject = stream;
+        } catch (error) {
+            console.error("Error accessing the camera: ", error);
+            alert("Unable to access the camera. Please check your permissions.");
+        }
+    }
+
+    function captureImage() {
+        const patientName = prompt("Enter Patient Name:");
+        if (patientName) {
+            fifoQueue.enqueue(patientName);
+            alert(`Patient ${patientName} registered and added to the queue.`);
+        } else {
+            alert("Please enter a patient name.");
+        }
+    }
+
+    function processQueue() {
+        const patient = fifoQueue.dequeue();
+        if (patient) {
+            // Simulate face recognition process
+            alert(`Processing patient: ${patient}`);
+            // Here you would call your face recognition function
+            // For example: aiFaceRecognition(patient);
+        }
+    }
+
+    // Start the camera when the page loads
+    window.onload = startCamera;
+</script>
+
+</body>
+</html>

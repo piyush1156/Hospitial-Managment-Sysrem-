@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regular Checkup Scheduler</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f9ff;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c5e9e;
+            margin-bottom: 30px;
+        }
+
+        .form-section, .schedule-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9fbfe;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2c5e9e;
+            border-bottom: 1px solid #e0e8f5;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #3a6ba6;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d0ddec;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        input[readonly] {
+            background-color: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        button {
+            background-color: #2c5e9e;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background-color: #1d4b83;
+        }
+
+        .button-group {
+            margin-top: 20px;
+        }
+
+        .secondary-button {
+            background-color: #6c757d;
+        }
+
+        .secondary-button:hover {
+            background-color: #5a6268;
+        }
+
+        .schedule-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .schedule-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            background-color: #fff;
+            border-left: 5px solid #2c5e9e;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .schedule-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .patient-name {
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c5e9e;
+            margin-bottom: 5px;
+            width: 100%;
+        }
+
+        .patient-details {
+            color: #555;
+            font-size: 15px;
+            margin-bottom: 5px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .doctor-info {
+            font-weight: bold;
+            color: #2c5e9e;
+        }
+
+        .checkup-date {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .checkup-time {
+            font-weight: bold;
+            color: #dc3545;
+        }
+
+        .status-pending {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .status-cancelled {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .search-box {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+
+        .no-appointments {
+            text-align: center;
+            color: #6c757d;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f5fb;
+            margin-right: 5px;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab.active {
+            background-color: #2c5e9e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Regular Checkup Scheduler</h1>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="showTab('schedule')">Schedule Checkup</div>
+            <div class="tab" onclick="showTab('view')">View Appointments</div>
+        </div>
+        
+        <div id="schedule-tab" class="tab-content">
+            <div class="form-section">
+                <h2>Schedule New Checkup</h2>
+                <form id="checkup-form">
+                    <div class="form-group">
+                        <label for="patient-name">Patient Name:</label>
+                        <input type="text" id="patient-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-id">Patient ID:</label>
+                        <input type="text" id="patient-id" required readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="patient-age">Age:</label>
+                        <input type="number" id="patient-age" required min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="checkup-type">Checkup Type:</label>
+                        <select id="checkup-type" required>
+                            <option value="">Select checkup type</option>
+                            <option value="General">General Checkup</option>
+                            <option value="Cardiac">Cardiac Checkup</option>
+                            <option value="Dental">Dental Checkup</option>
+                            <option value="Pediatric">Pediatric Checkup</option>
+                            <option value="Vision">Vision Checkup</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="preferred-date">Preferred Date:</label>
+                        <input type="date" id="preferred-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="preferred-time">Preferred Time:</label>
+                        <input type="time" id="preferred-time" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes:</label>
+                        <input type="text" id="notes">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit">Schedule Checkup</button>
+                        <button type="button" class="secondary-button" onclick="clearForm()">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="view-tab" class="tab-content" style="display: none;">
+            <div class="schedule-section">
+                <h2>Scheduled Checkups</h2>
+                <div class="controls">
+                    <input type="text" id="search-input" class="search-box" placeholder="Search patients...">
+                    <div>
+                        <button onclick="filterAppointments('all')">All</button>
+                        <button onclick="filterAppointments('pending')" class="secondary-button">Pending</button>
+                        <button onclick="filterAppointments('completed')" class="secondary-button">Completed</button>
+                    </div>
+                </div>
+                
+                <ul class="schedule-list" id="schedule-list">
+                    <!-- Scheduled checkups will be displayed here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Doctor database by checkup type
+        const doctorsByType = {
+            "General": ["Dr. Neha", "Dr. Abhishek", "Dr. Anurag"],
+            "Cardiac": ["Dr. Piyush", "Dr. Rahul", "Dr.Vineet"],
+            "Dental": ["Dr. Anurag", "Dr. Rishabh", "Dr. Sumit"],
+            "Pediatric": ["Dr. Tanuj", "Dr. Ansh", "Dr. Krish"],
+            "Vision": ["Dr. Prabhakr", "Dr. Badal", "Dr. Mohit"],
+            "Other": ["Dr. Arv", "Dr. Nisha", "Dr. Simran"]
+        };
+
+        // Round Robin scheduling variables
+        let currentDoctorIndex = {};
+        for (const type in doctorsByType) {
+            currentDoctorIndex[type] = 0;
+        }
+
+        // Function to generate a random patient ID
+        function generatePatientId() {
+            const prefix = 'PAT';
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            return `${prefix}${randomNum}`;
+        }
+
+        // Get next doctor using Round Robin algorithm
+        function getNextDoctor(checkupType) {
+            if (!doctorsByType[checkupType]) {
+                checkupType = "Other";
+            }
+            
+            const doctors = doctorsByType[checkupType];
+            const doctor = doctors[currentDoctorIndex[checkupType]];
+            
+            // Move to next doctor for next call
+            currentDoctorIndex[checkupType] = (currentDoctorIndex[checkupType] + 1) % doctors.length;
+            
+            return doctor;
+        }
+
+        // Scheduled checkups array
+        let scheduledCheckups = [];
+
+        // DOM elements
+        const checkupForm = document.getElementById('checkup-form');
+        const scheduleList = document.getElementById('schedule-list');
+        const searchInput = document.getElementById('search-input');
+
+        // Form submission handler
+        checkupForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('patient-name').value;
+            const id = document.getElementById('patient-id').value;
+            const age = document.getElementById('patient-age').value;
+            const type = document.getElementById('checkup-type').value;
+            const preferredDate = document.getElementById('preferred-date').value;
+            const preferredTime = document.getElementById('preferred-time').value;
+            const notes = document.getElementById('notes').value;
+            
+            // Get next available doctor using Round Robin
+            const doctor = getNextDoctor(type);
+            
+            // Create checkup object
+            const checkup = {
+                id: Date.now(), // Unique ID based on timestamp
+                patientId: id,
+                name,
+                age,
+                type,
+                doctor,
+                scheduledDate: preferredDate,
+                scheduledTime: preferredTime,
+                actualDate: "",
+                actualTime: "",
+                notes,
+                status: "pending",
+                created: new Date()
+            };
+            
+            // Add to scheduled checkups
+            scheduledCheckups.push(checkup);
+            
+            // Update the display
+            updateScheduleDisplay();
+            
+            // Reset form and generate new patient ID
+            checkupForm.reset();
+            document.getElementById('patient-id').value = generatePatientId();
+            
+            // Show success message
+            alert(`Checkup scheduled successfully with ${doctor} on ${preferredDate} at ${preferredTime}`);
+        });
+
+        // Clear form
+        function clearForm() {
+            checkupForm.reset();
+            document.getElementById('patient-id').value = generatePatientId();
+        }
+
+        // Update the schedule display
+        function updateScheduleDisplay(filter = "all", searchTerm = "") {
+            // Clear current display
+            scheduleList.innerHTML = '';
+            
+            // Filter checkups
+            let filteredCheckups = scheduledCheckups;
+            
+            if (filter !== "all") {
+                filteredCheckups = scheduledCheckups.filter(c => c.status === filter);
+            }
+            
+            // Apply search filter if provided
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredCheckups = filteredCheckups.filter(c => 
+                    c.name.toLowerCase().includes(term) || 
+                    c.patientId.toLowerCase().includes(term) ||
+                    c.doctor.toLowerCase().includes(term)
+                );
+            }
+            
+            if (filteredCheckups.length === 0) {
+                scheduleList.innerHTML = '<div class="no-appointments">No appointments found</div>';
+                return;
+            }
+            
+            // Sort by date (newest first)
+            filteredCheckups.sort((a, b) => new Date(b.scheduledDate) - new Date(a.scheduledDate));
+            
+            // Add each checkup to the display
+            filteredCheckups.forEach(checkup => {
+                const li = document.createElement('li');
+                li.className = 'schedule-item';
+                
+                // Format dates
+                const scheduledDate = new Date(checkup.scheduledDate).toLocaleDateString();
+                const createdDate = checkup.created.toLocaleDateString();
+                
+                // Status class
+                let statusClass = '';
+                if (checkup.status === 'pending') statusClass = 'status-pending';
+                else if (checkup.status === 'completed') statusClass = 'status-completed';
+                else if (checkup.status === 'cancelled') statusClass = 'status-cancelled';
+                
+                li.innerHTML = `
+                    <div class="patient-info">
+                        <div class="patient-name">${checkup.name} (ID: ${checkup.patientId})</div>
+                        <div class="patient-details">
+                            <span class="doctor-info">Doctor: ${checkup.doctor}</span>
+                        </div>
+                        <div class="patient-details">
+                            <span class="checkup-date">Scheduled: ${scheduledDate}</span>
+                            <span class="checkup-time">at ${checkup.scheduledTime}</span>
+                        </div>
+                        <div class="patient-details">
+                            Type: ${checkup.type} | Age: ${checkup.age}
+                        </div>
+                        <div class="patient-details">
+                            Status: <span class="${statusClass}">${checkup.status.toUpperCase()}</span>
+                            ${checkup.actualDate ? `| Completed on: ${new Date(checkup.actualDate).toLocaleDateString()} at ${checkup.actualTime}` : ''}
+                        </div>
+                        ${checkup.notes ? `<div class="patient-details">Notes: ${checkup.notes}</div>` : ''}
+                    </div>
+                    <div class="button-group">
+                        ${checkup.status === 'pending' ? `
+                            <button onclick="completeCheckup(${checkup.id})">Mark Complete</button>
+                            <button onclick="rescheduleCheckup(${checkup.id})" class="secondary-button">Reschedule</button>
+                            <button onclick="cancelCheckup(${checkup.id})" class="secondary-button">Cancel</button>
+                        ` : ''}
+                        <button onclick="deleteCheckup(${checkup.id})" class="secondary-button">Delete</button>
+                    </div>
+                `;
+                
+                scheduleList.appendChild(li);
+            });
+        }
+
+        // Complete a checkup
+        function completeCheckup(checkupId) {
+            const checkup = scheduledCheckups.find(c => c.id === checkupId);
+            if (checkup) {
+                const today = new Date();
+                checkup.actualDate = today.toISOString().split('T')[0];
+                checkup.actualTime = today.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                checkup.status = "completed";
+                updateScheduleDisplay();
+            }
+        }
+
+        // Reschedule a checkup
+        function rescheduleCheckup(checkupId) {
+            const checkup = scheduledCheckups.find(c => c.id === checkupId);
+            if (checkup) {
+                const newDate = prompt("Enter new date (YYYY-MM-DD):", checkup.scheduledDate);
+                if (newDate) {
+                    const newTime = prompt("Enter new time (HH:MM):", checkup.scheduledTime);
+                    if (newTime) {
+                        checkup.scheduledDate = newDate;
+                        checkup.scheduledTime = newTime;
+                        checkup.status = "pending";
+                        updateScheduleDisplay();
+                        alert("Checkup rescheduled successfully");
+                    }
+                }
+            }
+        }
+
+        // Cancel a checkup
+        function cancelCheckup(checkupId) {
+            if (confirm("Are you sure you want to cancel this checkup?")) {
+                const checkup = scheduledCheckups.find(c => c.id === checkupId);
+                if (checkup) {
+                    checkup.status = "cancelled";
+                    updateScheduleDisplay();
+                }
+            }
+        }
+
+        // Delete a checkup
+        function deleteCheckup(checkupId) {
+            if (confirm("Are you sure you want to delete this checkup record?")) {
+                scheduledCheckups = scheduledCheckups.filter(c => c.id !== checkupId);
+                updateScheduleDisplay();
+            }
+        }
+
+        // Filter appointments
+        function filterAppointments(filter) {
+            updateScheduleDisplay(filter, searchInput.value);
+        }
+
+        // Search appointments
+        searchInput.addEventListener('input', function() {
+            updateScheduleDisplay(document.querySelector('.tab.active').getAttribute('data-filter') || 'all', this.value);
+        });
+
+        // Tab switching
+        function showTab(tabName) {
+            document.getElementById('schedule-tab').style.display = tabName === 'schedule' ? 'block' : 'none';
+            document.getElementById('view-tab').style.display = tabName === 'view' ? 'block' : 'none';
+            
+            // Update active tab
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            if (tabName === 'schedule') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+            } else {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                updateScheduleDisplay();
+            }
+        }
+
+        // Initialize with some sample data
+        function initializeSampleData() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const sampleCheckups = [
+                {
+                    id: 1,
+                    patientId: "P1001",
+                    name: "Abhishek",
+                    age: 45,
+                    type: "General",
+                    doctor: "Dr. Neha",
+                    scheduledDate: today.toISOString().split('T')[0],
+                    scheduledTime: "10:00",
+                    actualDate: "",
+                    actualTime: "",
+                    notes: "Annual physical exam",
+                    status: "pending",
+                    created: new Date()
+                },
+                {
+                    id: 2,
+                    patientId: "P1002",
+                    name: "Anurag",
+                    age: 32,
+                    type: "Cardiac",
+                    doctor: "Dr. Rahul",
+                    scheduledDate: tomorrow.toISOString().split('T')[0],
+                    scheduledTime: "14:30",
+                    actualDate: "",
+                    actualTime: "",
+                    notes: "Follow-up for hypertension",
+                    status: "pending",
+                    created: new Date()
+                },
+                {
+                    id: 3,
+                    patientId: "P1003",
+                    name: "Ishant",
+                    age: 60,
+                    type: "Dental",
+                    doctor: "Dr. Rohit",
+                    scheduledDate: "2023-06-15",
+                    scheduledTime: "09:15",
+                    actualDate: "2023-06-15",
+                    actualTime: "09:30",
+                    notes: "Routine cleaning",
+                    status: "completed",
+                    created: new Date("2023-06-01")
+                }
+            ];
+            
+            scheduledCheckups = sampleCheckups;
+        }
+
+        // Initialize the page
+        function initializePage() {
+            // Generate and set patient ID when page loads
+            document.getElementById('patient-id').value = generatePatientId();
+            initializeSampleData();
+        }
+
+        // Set the initialize function to run when page loads
+        window.onload = initializePage;
+    </script>
+</body>
+</html>
